@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffd166'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+<title>Tumbleworks — Physics Sandbox</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #101623; font-family: "Trebuchet MS", Verdana, sans-serif; }
+  #wrap { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #topbar { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: #1b2436; color: #f2e8c9; border-bottom: 3px solid #0a0e18; }
+  #topbar h1 { font-size: 20px; margin: 0; letter-spacing: 1px; color: #ffd166; text-shadow: 0 2px 0 #000; }
+  #topbar h1 small { font-size: 11px; color: #9fb4d8; letter-spacing: 2px; }
+  #challenge { font-size: 13px; background: #24304a; border: 1px solid #3a4a6b; border-radius: 6px; padding: 5px 8px; color: #e8f0ff; }
+  #statusLine { font-size: 13px; color: #cfe3ff; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #scoreBox { font-size: 13px; color: #ffd166; font-weight: bold; white-space: nowrap; }
+  #game { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; cursor: crosshair; }
+  #toolbar { display: flex; align-items: stretch; gap: 6px; padding: 8px 10px; background: #1b2436; border-top: 3px solid #0a0e18; }
+  .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 74px; padding: 6px 4px 4px; background: #2a3752; color: #e8f0ff; border: 2px solid #46587e; border-bottom-width: 4px; border-radius: 8px; cursor: pointer; font-family: inherit; }
+  .tool:hover { background: #35456a; }
+  .tool.active { background: #ffd166; color: #20180a; border-color: #b98a1d; }
+  .tool .ico { font-size: 20px; line-height: 1; }
+  .tool .lbl { font-size: 11px; font-weight: bold; margin-top: 2px; }
+  .tool .key { font-size: 9px; opacity: 0.7; }
+  .tool .cost { font-size: 9px; color: #8fd694; }
+  .tool.active .cost { color: #3a6b1f; }
+  .sep { width: 2px; background: #0a0e18; margin: 2px 2px; }
+  .act { min-width: 64px; background: #3d2b4f; border-color: #6b4a8a; }
+  .act:hover { background: #4d3763; }
+  #hint { font-size: 11px; color: #9fb4d8; align-self: center; margin-left: auto; text-align: right; max-width: 260px; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="topbar">
+    <h1>TUMBLEWORKS <small>PHYSICS SANDBOX</small></h1>
+    <select id="challenge" aria-label="Challenge">
+      <option value="free">🛠 Free Build — sandbox</option>
+      <option value="bridge">🌉 Bridge the Gap — get the cart across</option>
+      <option value="tower">🗼 Sky Tower — reach the star line</option>
+      <option value="wreck">💥 Wrecking Day — flatten the tower</option>
+      <option value="target">🎯 Ring Shot — land the ball in the ring</option>
+    </select>
+    <span id="statusLine">Drag to build. Beams snap to joints. Press Space to pause.</span>
+    <span id="scoreBox">⭐ 0 &nbsp; 🧱 0 parts</span>
+  </div>
+  <canvas id="game" aria-label="Tumbleworks physics sandbox: build with beams, wheels and balls, then break what you built"></canvas>
+  <div id="toolbar" role="toolbar" aria-label="Build toolbar">
+    <button class="tool active" data-tool="wood"><span class="ico">🪵</span><span class="lbl">Wood Beam</span><span class="key">1 · drag</span><span class="cost">cheap · snaps</span></button>
+    <button class="tool" data-tool="steel"><span class="ico">🔩</span><span class="lbl">Steel Beam</span><span class="key">2 · drag</span><span class="cost">strong · heavy</span></button>
+    <button class="tool" data-tool="rope"><span class="ico">🪢</span><span class="lbl">Rope</span><span class="key">3 · drag</span><span class="cost">pull only</span></button>
+    <button class="tool" data-tool="wheel"><span class="ico">🛞</span><span class="lbl">Wheel</span><span class="key">4 · click</span><span class="cost">rolls · drive A/D</span></button>
+    <button class="tool" data-tool="ball"><span class="ico">🎱</span><span class="lbl">Wreck Ball</span><span class="key">5 · click</span><span class="cost">heavy · smashes</span></button>
+    <button class="tool" data-tool="box"><span class="ico">📦</span><span class="lbl">Crate</span><span class="key">6 · click</span><span class="cost">stack it</span></button>
+    <button class="tool" data-tool="bomb"><span class="ico">💣</span><span class="lbl">Bomb</span><span class="key">7 · click</span><span class="cost">boom!</span></button>
+    <button class="tool" data-tool="grab"><span class="ico">✋</span><span class="lbl">Grab</span><span class="key">8 · drag</span><span class="cost">move parts</span></button>
+    <button class="tool" data-tool="erase"><span class="ico">🧽</span><span class="lbl">Erase</span><span class="key">9 · click</span><span class="cost">remove</span></button>
+    <div class="sep"></div>
+    <button class="tool act" id="btnPause"><span class="ico">⏸</span><span class="lbl">Pause</span><span class="key">Space</span></button>
+    <button class="tool act" id="btnUndo"><span class="ico">↩️</span><span class="lbl">Undo</span><span class="key">Z</span></button>
+    <button class="tool act" id="btnClear"><span class="ico">🧹</span><span class="lbl">Clear</span><span class="key">C</span></button>
+    <button class="tool act" id="btnGravity"><span class="ico">🌍</span><span class="lbl">Gravity</span><span class="key">G</span></button>
+    <span id="hint">Drag beams between joints · wheels need a frame · bombs break anything · Space pauses the world</span>
+  </div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
